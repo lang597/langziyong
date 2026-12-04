@@ -1,0 +1,76 @@
+mixed-port: 7890
+allow-lan: false
+mode: rule
+log-level: info
+
+proxies:
+  - name: "vl-reality-racknerd"
+    type: vless
+    server: 192.3.208.22
+    port: 20707
+    uuid: 3a74f859-330c-4476-932f-4b20991e7083
+    network: tcp
+    tls: true
+    udp: true
+    flow: xtls-rprx-vision
+    servername: apple.com
+    reality-opts:
+      public-key: 2aJ_2tpmxN5QKKanXY2dctL-iJkSH4rB9lrxeaDkgVI
+      short-id: 220b4287
+    client-fingerprint: chrome
+
+  - name: "hy2-racknerd"
+    type: hysteria2
+    server: 192.3.208.22
+    port: 46568
+    password: 3a74f859-330c-4476-932f-4b20991e7083
+    sni: www.bing.com
+    skip-cert-verify: true
+    alpn:
+      - h3
+
+  - name: "tu5-racknerd"
+    type: tuic
+    server: 192.3.208.22
+    port: 43583
+    uuid: 3a74f859-330c-4476-932f-4b20991e7083
+    password: 3a74f859-330c-4476-932f-4b20991e7083
+    sni: www.bing.com
+    skip-cert-verify: true
+    alpn:
+      - h3
+    congestion-controller: bbr
+
+  - name: "anytls-racknerd"
+    type: anytls
+    server: 192.3.208.22
+    port: 23788
+    password: 3a74f859-330c-4476-932f-4b20991e7083
+    sni: www.bing.com
+    skip-cert-verify: true
+
+proxy-groups:
+  - name: "节点选择"
+    type: select
+    proxies:
+      - "自动选择"
+      - "vl-reality-racknerd"
+      - "hy2-racknerd"
+      - "tu5-racknerd"
+      - "anytls-racknerd"
+      - DIRECT
+
+  - name: "自动选择"
+    type: url-test
+    url: http://www.gstatic.com/generate_204
+    interval: 300
+    proxies:
+      - "vl-reality-racknerd"
+      - "hy2-racknerd"
+      - "tu5-racknerd"
+      - "anytls-racknerd"
+
+rules:
+  - GEOIP,LAN,DIRECT
+  - GEOIP,CN,DIRECT
+  - MATCH,节点选择
